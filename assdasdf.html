@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CRITICAL_SYSTEM_FAILURE_0x77B</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #e0e0e0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            margin: 0; padding: 0; overflow: hidden; user-select: none;
+            cursor: none;
+        }
+        #init_overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 10000;
+            cursor: pointer;
+        }
+        .btn-init {
+            padding: 20px 40px; background: transparent; color: #333;
+            border: 1px solid #111; font-size: 0.8rem; letter-spacing: 4px;
+            transition: 0.5s;
+        }
+        .btn-init:hover { color: #500; border-color: #500; }
+
+        #main_console { display: none; padding: 40px; }
+        .red-alert { color: #ff0000; font-weight: bold; animation: blink 0.5s infinite; text-shadow: 0 0 10px #f00; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.1; } 100% { opacity: 1; } }
+        
+        .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .log-box { background: #050505; border: 1px solid #1a1a1a; padding: 15px; height: 380px; overflow: hidden; font-size: 0.85rem; color: #00bb00; }
+        
+        .status-panel { border: 2px solid #ff0000; padding: 20px; text-align: center; background: rgba(40, 0, 0, 0.3); }
+        
+        /* --- CSSフラグ修正版 --- */
+        .flag-container { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; }
+        .flag { width: 80px; height: 40px; border: 1px solid #333; position: relative; overflow: hidden; }
+
+        /* サリー州旗 */
+        .flag-surrey {
+            background-color: #003399;
+            background-image: 
+                linear-gradient(45deg, #ffcc00 25%, transparent 25%), linear-gradient(-45deg, #ffcc00 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #ffcc00 75%), linear-gradient(-45deg, transparent 75%, #ffcc00 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        /* イギリス国旗 (Union Jack) 修正 */
+        .flag-uk { background-color: #00247d; }
+        .uk-white-diagonal {
+            position: absolute; width: 100%; height: 100%;
+            background: linear-gradient(30deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%),
+                        linear-gradient(-30deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%);
+        }
+        .uk-red-diagonal {
+            position: absolute; width: 100%; height: 100%;
+            background: linear-gradient(30deg, transparent 48%, #cf142b 48%, #cf142b 52%, transparent 52%),
+                        linear-gradient(-30deg, transparent 48%, #cf142b 48%, #cf142b 52%, transparent 52%);
+        }
+        .uk-white-cross {
+            position: absolute; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent 40%, #fff 40%, #fff 60%, transparent 60%),
+                        linear-gradient(0deg, transparent 30%, #fff 30%, #fff 70%, transparent 70%);
+        }
+        .uk-red-cross {
+            position: absolute; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent 45%, #cf142b 45%, #cf142b 55%, transparent 55%),
+                        linear-gradient(0deg, transparent 38%, #cf142b 38%, #cf142b 62%, transparent 62%);
+        }
+
+        /* 偽のREC表示 */
+        #webcam_rec { position: fixed; bottom: 30px; right: 30px; color: #f00; font-size: 0.8rem; display: flex; align-items: center; }
+        #rec_dot { width: 10px; height: 10px; background: #f00; border-radius: 50%; margin-right: 8px; animation: blink 1s infinite; }
+
+        /* 最終演出：砂嵐 */
+        #noise_overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/5/5a/Static_noise.gif');
+            opacity: 0.4; display: none; z-index: 20000; pointer-events: none;
+        }
+
+        /* 偽BSOD */
+        #bsod {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #0078d7; color: #fff; font-family: sans-serif;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 21000; padding: 10%;
+        }
+
+        .footer { position: fixed; bottom: 0; left: 0; width: 100%; background: #0a0a0a; padding: 10px 40px; font-size: 0.7rem; color: #333; border-top: 1px solid #111; }
+    </style>
+</head>
+<body>
+
+    <div id="init_overlay" onclick="launchProtocol()">
+        <button class="btn-init">SYSTEM_RECOVERY_MODE</button>
+    </div>
+
+    <div id="noise_overlay"></div>
+
+    <div id="bsod">
+        <div style="font-size: 12rem; margin-bottom: 20px;">:(</div>
+        <div style="font-size: 2rem;">Your PC ran into a problem and needs to restart.</div>
+        <div style="margin-top: 50px; font-size: 1rem; opacity: 0.6;">Stop Code: DATA_CORRUPTION_ERROR_SURREY</div>
+    </div>
+
+    <div id="main_console">
+        <div id="webcam_rec"><div id="rec_dot"></div> REC [REMOTE_MONITORING_ACTIVE]</div>
+        
+        <div class="header">
+            <h1 class="red-alert">SYSTEM ENCRYPTION DETECTED</h1>
+            <p style="color: #666;">LEVEL: OMEGA // STATUS: CRITICAL</p>
+        </div>
+
+        <div class="grid">
+            <div class="log-box" id="logs">
+                <div>[INFO] Establishing encrypted link to SURREY_NODE_7...</div>
+            </div>
+            <div class="status-panel">
+                <div class="flag-container">
+                    <div class="flag flag-surrey"></div>
+                    <div class="flag flag-uk">
+                        <div class="uk-white-diagonal"></div>
+                        <div class="uk-red-diagonal"></div>
+                        <div class="uk-white-cross"></div>
+                        <div class="uk-red-cross"></div>
+                    </div>
+                </div>
+                <div style="font-size: 1rem; color: #aaa;">REMOTE_PURGE_TIMER:</div>
+                <div style="color: #ff0000; font-size: 4rem; font-weight:bold; margin: 10px 0;" id="timer">60s</div>
+                
+                <div style="margin-top: 20px; text-align: left; border-top: 1px solid #444; padding-top: 15px;">
+                    <div style="color: #888; font-size: 0.6rem;">LOCATION_TRACKING:</div>
+                    <div style="color: #f00; font-weight: bold; font-size: 1.1rem;">SURREY, UK</div>
+                    <div style="color: #555; font-size: 0.65rem;">COORD: 51.23°N, 0.55°W</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">ENCRYPTION: OMEGA_V3 | NODE: SURREY_UK | MONITORING: ACTIVE</div>
+
+    <script>
+        let timeLeft = 60;
+        const timerMsg = document.getElementById('timer');
+        const logs = document.getElementById('logs');
+
+        function launchProtocol() {
+            document.getElementById('init_overlay').style.display = 'none';
+            document.getElementById('main_console').style.display = 'block';
+            
+            if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+
+            // 音響（重低音のみ）
+            const audio = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // ずっと鳴り響く不気味な重低音
+            const drone = audio.createOscillator();
+            const dGain = audio.createGain();
+            drone.type = 'sine';
+            drone.frequency.value = 40; // 非常に低い音
+            dGain.gain.value = 0.15;
+            drone.connect(dGain); dGain.connect(audio.destination);
+            drone.start();
+
+            // ログの自動追加
+            setInterval(() => {
+                const entries = [
+                    "[FATAL] Erasing sector 0x" + Math.floor(Math.random()*9999).toString(16),
+                    "[INFO] Credentials uploaded to SURREY_NODE",
+                    "[WARN] Local firewall bypassed",
+                    "[INFO] DELETING: C:/Users/Public/Documents/Private... DONE"
+                ];
+                const div = document.createElement('div');
+                div.textContent = entries[Math.floor(Math.random() * entries.length)];
+                logs.prepend(div);
+            }, 800);
+
+            // カウントダウン
+            const countdown = setInterval(() => {
+                timeLeft--;
+                timerMsg.textContent = timeLeft + "s";
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    triggerPanic(audio);
+                }
+            }, 1000);
+        }
+
+        function triggerPanic(audio) {
+            // カウント終了時の爆音（破壊ノイズ）
+            const noise = audio.createOscillator();
+            const nGain = audio.createGain();
+            noise.type = 'sawtooth';
+            noise.frequency.setValueAtTime(50, audio.currentTime);
+            noise.frequency.exponentialRampToValueAtTime(10, audio.currentTime + 1);
+            nGain.gain.value = 1.0; 
+            noise.connect(nGain); nGain.connect(audio.destination);
+            noise.start();
+
+            // 砂嵐表示
+            document.getElementById('noise_overlay').style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('bsod').style.display = 'flex';
+                document.body.style.backgroundColor = '#0078d7';
+                // ノイズを止めて低いハミングだけ残す
+                noise.stop();
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
